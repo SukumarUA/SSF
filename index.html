@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sree Sannidhi Foods</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
+        }
+        body.light {
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        body.dark {
+            background-color: #111827;
+            color: #f3f4f6;
+        }
+        .bg-custom-light-green {
+            background-color: #65a30d;
+        }
+        .bg-custom-dark-green {
+            background-color: #4d820d;
+        }
+        .nav-link {
+            transition: color 0.3s ease-in-out;
+        }
+        .nav-link:hover {
+            color: #65a30d;
+        }
+        .product-card, .cert-card, .customer-card, .info-card {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out, background-color 0.5s ease-in-out, color 0.5s ease-in-out;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .scroll-container {
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+        .product-item {
+            display: inline-block;
+            width: 250px;
+            margin-right: 24px;
+            vertical-align: top;
+            white-space: normal;
+        }
+        .customer-card {
+            min-width: 300px;
+        }
+        .geo-road {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background-color: #65a30d;
+            z-index: 1;
+        }
+        .geo-location {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+        .geo-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #65a30d;
+            border-radius: 9999px;
+            margin: 0 auto;
+        }
+        .geo-name {
+            position: absolute;
+            bottom: calc(50% + 2rem);
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-weight: 600;
+        }
+        .geo-distance {
+            position: absolute;
+            top: calc(50% + 2rem);
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        @keyframes slide {
+            from { transform: translateX(0); }
+            to { transform: translateX(-100%); }
+        }
+        .scrolling-products {
+            animation: slide 30s linear infinite;
+        }
+        .customer-carousel-container {
+            overflow: hidden;
+        }
+        .scrolling-customers {
+            animation: customers-slide 30s linear infinite;
+        }
+        @keyframes customers-slide {
+            from { transform: translateX(0); }
+            to { transform: translateX(-100%); }
+        }
+        .section-padding {
+            padding-top: 100px;
+            margin-top: -100px;
+        }
+        .nav-menu {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            background-color: #fff;
+            position: absolute;
+            top: 64px;
+            left: 0;
+            text-align: center;
+            padding: 1rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .nav-menu a {
+            padding: 0.75rem 0;
+        }
+        .dark .bg-gray-100 { background-color: #1f2937; }
+        .dark .bg-white { background-color: #1f2937; }
+        .dark .text-gray-900 { color: #f3f4f6; }
+        .dark .text-gray-800 { color: #f3f4f6; }
+        .dark .text-gray-700 { color: #d1d5db; }
+        .dark .text-gray-600 { color: #9ca3af; }
+        .dark .text-gray-500 { color: #6b7280; }
+        .dark .shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.18); }
+        .dark .bg-blue-100 { background-color: #1e3a8a; }
+        .dark .bg-yellow-100 { background-color: #452a0a; }
+        .dark .bg-green-100 { background-color: #064e3b; }
+        .dark .bg-purple-100 { background-color: #3b0764; }
+        .dark .bg-orange-100 { background-color: #4a1e0b; }
+
+        @media (max-width: 768px) {
+            .geo-timeline {
+                flex-direction: column;
+                align-items: center;
+                padding: 0;
+            }
+            .geo-road {
+                display: none;
+            }
+            .geo-location {
+                width: 100%;
+                text-align: left;
+                position: relative;
+                padding-left: 3rem;
+                margin-bottom: 2rem;
+            }
+            .geo-dot {
+                position: absolute;
+                left: 0.5rem;
+                top: 0.5rem;
+                transform: none;
+            }
+            .geo-name, .geo-distance {
+                position: static;
+                transform: none;
+                text-align: left;
+                margin-top: 0;
+                margin-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body class="light">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50 transition-colors duration-500">
+        <div class="container mx-auto p-4 flex justify-between items-center">
+            <a href="#" class="text-xl md:text-2xl font-bold text-green-700">Sree Sannidhi Foods <span class="text-base text-gray-500 font-medium">a Layog Group Company</span></a>
+            <nav class="hidden md:flex items-center">
+                <ul class="flex space-x-4 md:space-x-8">
+                    <li><a href="#" class="nav-link text-gray-600 hover:text-green-700 transition duration-300 font-medium">Home</a></li>
+                    <li><a href="#major-customers" class="nav-link text-gray-600 hover:text-green-700 transition duration-300 font-medium">Customers</a></li>
+                    <li><a href="#company-infrastructure" class="nav-link text-gray-600 hover:text-green-700 transition duration-300 font-medium">Infra</a></li>
+                    <li><a href="#key-personnel" class="nav-link text-gray-600 hover:text-green-700 transition duration-300 font-medium">Contact</a></li>
+                    <li><a href="#geographical-location" class="nav-link text-gray-600 hover:text-green-700 transition duration-300 font-medium">Location</a></li>
+                </ul>
+                <button id="theme-toggle" class="ml-8 text-gray-600 hover:text-green-700 transition duration-300">
+                    <svg id="sun-icon" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.784 4.542a.75.75 0 01-.773.084L4.918 3.75a.75.75 0 01.666-1.345l2.095.783a.75.75 0 01.084.773zM2.25 12a.75.75 0 01.75-.75h2.25a.75.75 0 010 1.5H3a.75.75 0 01-.75-.75zM4.542 16.216a.75.75 0 01-.084.773l-.783 2.095a.75.75 0 01-1.345-.666l.783-2.095a.75.75 0 01.773-.084zM12 19.5a.75.75 0 01.75.75V22a.75.75 0 01-1.5 0v-1.5a.75.75 0 01.75-.75zM16.216 19.542a.75.75 0 01.084-.773l2.095-.783a.75.75 0 01.666 1.345l-.783 2.095a.75.75 0 01-.773.084zM19.5 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5h2.25a.75.75 0 01.75.75zM19.542 7.784a.75.75 0 01-.773-.084l-2.095-.783a.75.75 0 01-.084-.773l.783-2.095a.75.75 0 011.345.666l-.783 2.095a.75.75 0 01-.084.773zM12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z" clip-rule="evenodd" />
+                    </svg>
+                    <svg id="moon-icon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M9.593 4.504a.75.75 0 01.75-.75h4.125a.75.75 0 010 1.5h-4.125a.75.75 0 01-.75-.75zm-6 0a.75.75 0 01.75-.75h4.125a.75.75 0 010 1.5h-4.125a.75.75 0 01-.75-.75zM3 11.25a.75.75 0 01.75-.75h1.5a.75.75 0 010 1.5h-1.5a.75.75 0 01-.75-.75zM17.25 12a.75.75 0 01-.75-.75h-2.25a.75.75 0 010 1.5h2.25a.75.75 0 01.75-.75zM4.5 16.5a.75.75 0 01.75-.75h.75a.75.75 0 010 1.5h-.75a.75.75 0 01-.75-.75zM19.5 16.5a.75.75 0 01.75-.75h.75a.75.75 0 010 1.5h-.75a.75.75 0 01-.75-.75zM12 18.75a.75.75 0 01.75-.75h1.5a.75.75 0 010 1.5h-1.5a.75.75 0 01-.75-.75zm-6 0a.75.75 0 01.75-.75h4.125a.75.75 0 010 1.5h-4.125a.75.75 0 01-.75-.75zM12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </nav>
+            <button id="menu-button" class="md:hidden text-gray-600 hover:text-green-700">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                </svg>
+            </button>
+        </div>
+        <div id="nav-menu" class="nav-menu md:hidden transition-colors duration-500">
+            <a href="#" class="nav-link text-gray-600 hover:text-green-700 transition duration-300 font-medium">Home</a>
+            <a href="#major-customers" class="nav-link text-gray-600 hover:text-green-700 transition duration-300 font-medium">Customers</a>
+            <a href="#company-infrastructure" class="nav-link text-gray-600 hover:text-green-700 transition duration-300 font-medium">Infra</a>
+            <a href="#key-personnel" class="nav-link text-gray-600 hover:text-green-700 transition duration-300 font-medium">Contact</a>
+            <a href="#geographical-location" class="nav-link text-gray-600 hover:text-green-700 transition duration-300 font-medium">Location</a>
+        </div>
+    </header>
+
+    <!-- Merged Hero and Products Section -->
+    <section class="bg-custom-light-green text-white py-20 md:py-16 transition-colors duration-500">
+        <div class="container mx-auto text-center px-4">
+            <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-4">
+                Global Quality Fruit Pulps & Concentrates
+            </h1>
+            <p class="text-lg md:text-xl max-w-3xl mx-auto mb-8">
+                We are dedicated to producing and delivering the highest quality fruit pulp, puree, and concentrate to customers across the globe.
+            </p>
+        </div>
+        <div id="products" class="relative overflow-hidden w-full py-8">
+            <div class="scrolling-products flex space-x-6 pb-4">
+                <!-- Product Card Set 1 -->
+                <div class="product-item product-card bg-gray-100 p-6 rounded-xl shadow-lg text-center flex-shrink-0 transition-colors duration-500">
+                    <img src="https://placehold.co/150x150/fde047/65a30d?text=Mango" alt="Mango" class="mx-auto rounded-full mb-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Pulp/Concentrate</h3>
+                </div>
+                <div class="product-item product-card bg-gray-100 p-6 rounded-xl shadow-lg text-center flex-shrink-0 transition-colors duration-500">
+                    <img src="https://placehold.co/150x150/ef4444/ffffff?text=Tomato" alt="Tomato" class="mx-auto rounded-full mb-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Tomato Paste</h3>
+                </div>
+                <div class="product-item product-card bg-gray-100 p-6 rounded-xl shadow-lg text-center flex-shrink-0 transition-colors duration-500">
+                    <img src="https://placehold.co/150x150/84cc16/ffffff?text=Guava" alt="Guava" class="mx-auto rounded-full mb-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">White Guava Pulp</h3>
+                </div>
+                <div class="product-item product-card bg-gray-100 p-6 rounded-xl shadow-lg text-center flex-shrink-0 transition-colors duration-500">
+                    <img src="https://placehold.co/150x150/fb923c/ffffff?text=Papaya" alt="Papaya" class="mx-auto rounded-full mb-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Pulp/Concentrate</h3>
+                </div>
+                <div class="product-item product-card bg-gray-100 p-6 rounded-xl shadow-lg text-center flex-shrink-0 transition-colors duration-500">
+                    <img src="https://placehold.co/150x150/facc15/ffffff?text=Banana" alt="Banana" class="mx-auto rounded-full mb-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Puree/Concentrate</h3>
+                </div>
+                <div class="product-item product-card bg-gray-100 p-6 rounded-xl shadow-lg text-center flex-shrink-0 transition-colors duration-500">
+                    <img src="https://placehold.co/150x150/d97706/ffffff?text=Pineapple" alt="Pineapple" class="mx-auto rounded-full mb-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Puree/Concentrate</h3>
+                </div>
+                <div class="product-item product-card bg-gray-100 p-6 rounded-xl shadow-lg text-center flex-shrink-0 transition-colors duration-500">
+                    <img src="https://placehold.co/150x150/8b5cf6/ffffff?text=Grape" alt="Grape" class="mx-auto rounded-full mb-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Puree/Concentrate</h3>
+                </div>
+                <!-- Product Card Set 2 (for continuous scroll) -->
+                <div class="product-item product-card bg-gray-100 p-6 rounded-xl shadow-lg text-center flex-shrink-0 transition-colors duration-500">
+                    <img src="https://placehold.co/150x150/fde047/65a30d?text=Mango" alt="Mango" class="mx-auto rounded-full mb-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Pulp/Concentrate</h3>
+                </div>
+                <div class="product-item product-card bg-gray-100 p-6 rounded-xl shadow-lg text-center flex-shrink-0 transition-colors duration-500">
+                    <img src="https://placehold.co/150x150/ef4444/ffffff?text=Tomato" alt="Tomato" class="mx-auto rounded-full mb-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Tomato Paste</h3>
+                </div>
+                <div class="product-item product-card bg-gray-100 p-6 rounded-xl shadow-lg text-center flex-shrink-0 transition-colors duration-500">
+                    <img src="https://placehold.co/150x150/84cc16/ffffff?text=Guava" alt="Guava" class="mx-auto rounded-full mb-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">White Guava Pulp</h3>
+                </div>
+                <div class="product-item product-card bg-gray-100 p-6 rounded-xl shadow-lg text-center flex-shrink-0 transition-colors duration-500">
+                    <img src="https://placehold.co/150x150/fb923c/ffffff?text=Papaya" alt="Papaya" class="mx-auto rounded-full mb-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Pulp/Concentrate</h3>
+                </div>
+                <div class="product-item product-card bg-gray-100 p-6 rounded-xl shadow-lg text-center flex-shrink-0 transition-colors duration-500">
+                    <img src="https://placehold.co/150x150/facc15/ffffff?text=Banana" alt="Banana" class="mx-auto rounded-full mb-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Puree/Concentrate</h3>
+                </div>
+                <div class="product-item product-card bg-gray-100 p-6 rounded-xl shadow-lg text-center flex-shrink-0 transition-colors duration-500">
+                    <img src="https://placehold.co/150x150/d97706/ffffff?text=Pineapple" alt="Pineapple" class="mx-auto rounded-full mb-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Puree/Concentrate</h3>
+                </div>
+                <div class="product-item product-card bg-gray-100 p-6 rounded-xl shadow-lg text-center flex-shrink-0 transition-colors duration-500">
+                    <img src="https://placehold.co/150x150/8b5cf6/ffffff?text=Grape" alt="Grape" class="mx-auto rounded-full mb-4">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Puree/Concentrate</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Certifications Section -->
+    <section class="py-16 bg-gray-100 transition-colors duration-500">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-900">Global Certifications for Quality and Trust</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 justify-items-center">
+                <div class="cert-card w-full bg-white rounded-lg shadow-md p-6 text-center transition-transform hover:scale-105 duration-500">
+                    <img src="https://placehold.co/80x80/65a30d/ffffff?text=SGF" alt="SGF logo" class="mx-auto mb-2">
+                    <span class="text-lg font-semibold text-gray-700">SGF</span>
+                </div>
+                <div class="cert-card w-full bg-white rounded-lg shadow-md p-6 text-center transition-transform hover:scale-105 duration-500">
+                    <img src="https://placehold.co/80x80/65a30d/ffffff?text=FSSC" alt="FSSC 22000 logo" class="mx-auto mb-2">
+                    <span class="text-lg font-semibold text-gray-700">FSSC 22000</span>
+                </div>
+                <div class="cert-card w-full bg-white rounded-lg shadow-md p-6 text-center transition-transform hover:scale-105 duration-500">
+                    <img src="https://placehold.co/80x80/65a30d/ffffff?text=USFDA" alt="USFDA logo" class="mx-auto mb-2">
+                    <span class="text-lg font-semibold text-gray-700">USFDA</span>
+                </div>
+                <div class="cert-card w-full bg-white rounded-lg shadow-md p-6 text-center transition-transform hover:scale-105 duration-500">
+                    <img src="https://placehold.co/80x80/65a30d/ffffff?text=Kosher" alt="Kosher logo" class="mx-auto mb-2">
+                    <span class="text-lg font-semibold text-gray-700">Kosher</span>
+                </div>
+                <div class="cert-card w-full bg-white rounded-lg shadow-md p-6 text-center transition-transform hover:scale-105 duration-500">
+                    <img src="https://placehold.co/80x80/65a30d/ffffff?text=Halal" alt="Halal logo" class="mx-auto mb-2">
+                    <span class="text-lg font-semibold text-gray-700">Halal</span>
+                </div>
+                <div class="cert-card w-full bg-white rounded-lg shadow-md p-6 text-center transition-transform hover:scale-105 duration-500">
+                    <img src="https://placehold.co/80x80/65a30d/ffffff?text=FSSAI" alt="FSSAI logo" class="mx-auto mb-2">
+                    <span class="text-lg font-semibold text-gray-700">FSSAI</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Customers Section -->
+    <section class="py-16 bg-white section-padding transition-colors duration-500" id="major-customers">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12 text-gray-900">Major Customers</h2>
+        </div>
+        <div class="relative customer-carousel-container">
+            <div class="scrolling-customers flex space-x-4">
+                <!-- Customer Card Set 1 -->
+                <div class="customer-card bg-blue-100 p-6 rounded-xl shadow-lg flex justify-center items-center flex-shrink-0 transition-colors duration-500">
+                    <p class="font-bold text-2xl text-gray-800">Mother Dairy</p>
+                </div>
+                <div class="customer-card bg-yellow-100 p-6 rounded-xl shadow-lg flex justify-center items-center flex-shrink-0 transition-colors duration-500">
+                    <p class="font-bold text-2xl text-gray-800">Parle Agro Pvt Ltd (Frooti)</p>
+                </div>
+                <div class="customer-card bg-green-100 p-6 rounded-xl shadow-lg flex justify-center items-center flex-shrink-0 transition-colors duration-500">
+                    <p class="font-bold text-2xl text-gray-800">Acme Harvest Pvt Ltd</p>
+                </div>
+                <div class="customer-card bg-purple-100 p-6 rounded-xl shadow-lg flex justify-center items-center flex-shrink-0 transition-colors duration-500">
+                    <p class="font-bold text-2xl text-gray-800">Royal Foodstuff Pvt Ltd</p>
+                </div>
+                <div class="customer-card bg-orange-100 p-6 rounded-xl shadow-lg flex justify-center items-center flex-shrink-0 transition-colors duration-500">
+                    <p class="font-bold text-2xl text-gray-800">Neemara Fruit Products</p>
+                </div>
+                <!-- Customer Card Set 2 (for continuous scroll) -->
+                <div class="customer-card bg-blue-100 p-6 rounded-xl shadow-lg flex justify-center items-center flex-shrink-0 transition-colors duration-500">
+                    <p class="font-bold text-2xl text-gray-800">Mother Dairy</p>
+                </div>
+                <div class="customer-card bg-yellow-100 p-6 rounded-xl shadow-lg flex justify-center items-center flex-shrink-0 transition-colors duration-500">
+                    <p class="font-bold text-2xl text-gray-800">Parle Agro Pvt Ltd (Frooti)</p>
+                </div>
+                <div class="customer-card bg-green-100 p-6 rounded-xl shadow-lg flex justify-center items-center flex-shrink-0 transition-colors duration-500">
+                    <p class="font-bold text-2xl text-gray-800">Acme Harvest Pvt Ltd</p>
+                </div>
+                <div class="customer-card bg-purple-100 p-6 rounded-xl shadow-lg flex justify-center items-center flex-shrink-0 transition-colors duration-500">
+                    <p class="font-bold text-2xl text-gray-800">Royal Foodstuff Pvt Ltd</p>
+                </div>
+                <div class="customer-card bg-orange-100 p-6 rounded-xl shadow-lg flex justify-center items-center flex-shrink-0 transition-colors duration-500">
+                    <p class="font-bold text-2xl text-gray-800">Neemara Fruit Products</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Source of Raw Material Section -->
+    <section class="py-16 bg-gray-100 transition-colors duration-500">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-900">Source of Raw Material</h2>
+        </div>
+        <div class="flex flex-col space-y-6 pb-4">
+            <div class="info-card bg-white p-6 rounded-xl shadow-md w-full transition-colors duration-500">
+                <h3 class="text-2xl font-semibold mb-4 text-green-700">Totapuri Mango</h3>
+                <p class="text-lg text-justify mb-4">
+                    Totapuri mango is the lead variety for mango pulp production. Chittoor is one of the major Totapuri producing areas in the country and is known as the Mango basin. The processing unit is located only 20 to 25 km from major Totapuri producing areas such as Damalcheruvu, Bangarupalayam, Chittoor, and Tirupati.
+                </p>
+                <p class="text-lg text-justify">
+                    Farmers in the surrounding area (within a 25 km radius) can supply 60% to 70% of the requirement directly to the company, ensuring the best quality fruit and pulp.
+                </p>
+            </div>
+            <div class="info-card bg-white p-6 rounded-xl shadow-md w-full transition-colors duration-500">
+                <h3 class="text-2xl font-semibold mb-4 text-green-700">Alphonso</h3>
+                <p class="text-lg">Srinivasapur, Bangalore, Ramnagar, Mysore, Darwad in Karnataka, Rathnagiri in Maharashtra.</p>
+            </div>
+            <div class="info-card bg-white p-6 rounded-xl shadow-md w-full transition-colors duration-500">
+                <h3 class="text-2xl font-semibold mb-4 text-green-700">Papaya</h3>
+                <p class="text-lg">Kodur, Rajampet in Kadapa, Kalyanadurga in Anantapur.</p>
+            </div>
+            <div class="info-card bg-white p-6 rounded-xl shadow-md w-full transition-colors duration-500">
+                <h3 class="text-2xl font-semibold mb-4 text-green-700">Guava</h3>
+                <p class="text-lg text-justify">
+                    Koduru, Ananthapur, Kolar, Chinthamani, Hosur, Tadipatri, Nuziveedu.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Company Infrastructure Section -->
+    <section id="company-infrastructure" class="py-16 bg-gray-100 section-padding transition-colors duration-500">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-900">Company Infrastructure</h2>
+        </div>
+        <div class="flex flex-col space-y-6 pb-4">
+            <!-- Plant Capacity -->
+            <div class="info-card bg-white p-6 rounded-xl shadow-md w-full transition-colors duration-500">
+                <h3 class="text-2xl font-semibold mb-4 text-green-700">Plant Capacity</h3>
+                <ul class="list-disc list-inside space-y-2 text-lg">
+                    <li>Maximum Pulp Output Capacity: 14 TPH</li>
+                    <li>Per day production: 240-280 MT (20 hours/day)</li>
+                    <li>Tomato Paste Capacity: 1.5 TPH</li>
+                </ul>
+            </div>
+
+            <!-- Total Area & Facilities -->
+            <div class="info-card bg-white p-6 rounded-xl shadow-md w-full transition-colors duration-500">
+                <h3 class="text-2xl font-semibold mb-4 text-green-700">Total Area & Facilities</h3>
+                <ul class="list-disc list-inside space-y-2 text-lg">
+                    <li>Total Area: 17.16 acres</li>
+                    <li>Process Hall: Area of 16,900 sq. ft.</li>
+                    <li>Warehouse: Total Capacity of 14,000 MT with two separate halls.</li>
+                    <li>Natural Ripening Shed: Area of 20,000 sq. ft.</li>
+                    <li>Effluent Treatment Plant: Capacity of 350 kl per day.</li>
+                </ul>
+            </div>
+            
+            <!-- Fruit Ripening Chambers -->
+            <div class="info-card bg-white p-6 rounded-xl shadow-md w-full transition-colors duration-500">
+                <h3 class="text-2xl font-semibold mb-4 text-green-700">Fruit Ripening Chambers</h3>
+                <ul class="list-disc list-inside space-y-2 text-lg">
+                    <li>Fruits are ripened using Ethylene in 12 chambers with controlled temperature and humidity.</li>
+                    <li>Each chamber has a capacity of 240 MT, designed to provide 240 MT/day of ripened fruits cyclically (4-5 days per cycle).</li>
+                    <li>Fruits are stored and ripened in plastic crates.</li>
+                    <li>4-5 Ethylene Generators are used per chamber for uniform ripening.</li>
+                </ul>
+            </div>
+
+            <!-- Machinery Details -->
+            <div class="info-card bg-white p-6 rounded-xl shadow-md w-full transition-colors duration-500">
+                <h3 class="text-2xl font-semibold mb-4 text-green-700">Machinery Details</h3>
+                <ul class="list-disc list-inside space-y-2 text-lg">
+                    <li>Sterilizer: CFT- Sigmanzan, Italy & HRS Process Systems</li>
+                    <li>Pre-Heater: Srujan Fenco & HRS Process Systems</li>
+                    <li>Evaporator: HRS Process Systems</li>
+                    <li>Decanter: 2 Nos. Alfa-Level</li>
+                    <li>Separator: GEA Westfalia</li>
+                    <li>Double Stage Turbo Refiner: DO ALL</li>
+                    <li>De-stoners</li>
+                    <li>Fruit Millers</li>
+                    <li>Wastage Screw Conveyor</li>
+                    <li>Pulp holding and collection tanks</li>
+                    <li>Pulpers</li>
+                    <li>Tip cutting conveyor</li>
+                    <li>Fruit washing Machine</li>
+                    <li>Fruit feeding screw Conveyor</li>
+                    <li>Boiler: 2 Nos. (Jupiter 6TPH, Matrix 4.5TPH)</li>
+                    <li>Chiller: Thermax</li>
+                    <li>DG Set: Powerica 250KVA & 750KVA</li>
+                    <li>Air Compressors: Hi-Tech Air</li>
+                    <li>ETP Design and Machinery: S S Suppliers/PESCO, Pune</li>
+                    <li>CIP System: Technoprocess</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 bg-gray-100 text-gray-800 section-padding transition-colors duration-500">
+        <div class="container mx-auto px-4">
+            <!-- Key Personnel -->
+            <h3 id="key-personnel" class="text-2xl font-bold text-center mb-4 md:text-left md:mb-6 section-padding">Key Personnel</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Managing Director Card -->
+                <div class="info-card bg-white p-6 rounded-xl shadow-lg transition-colors duration-500">
+                    <p class="font-semibold text-lg">Managing Director</p>
+                    <p>Mr Shivam Goyal</p>
+                </div>
+
+                <!-- General Manager Card -->
+                <div class="info-card bg-white p-6 rounded-xl shadow-lg transition-colors duration-500">
+                    <p class="font-semibold text-lg">General Manager</p>
+                    <p>Mr K Sankar Naidu</p>
+                    <a href="mailto:gm@sreesannidhifoods.com" class="text-green-700 hover:text-green-600 underline block break-words">gm@sreesannidhifoods.com</a>
+                    <span class="block">+91-9440693444, +91-7032726889</span>
+                </div>
+
+                <!-- Quality Manager Card -->
+                <div class="info-card bg-white p-6 rounded-xl shadow-lg transition-colors duration-500">
+                    <p class="font-semibold text-lg">Quality Manager</p>
+                    <p>Mr S Suresh</p>
+                    <a href="mailto:info@sreesannidhifoods.com" class="text-green-700 hover:text-green-600 underline block break-words">info@sreesannidhifoods.com</a>
+                    <span class="block">+91-9985561857</span>
+                </div>
+
+                <!-- Accounts Manager Card -->
+                <div class="info-card bg-white p-6 rounded-xl shadow-lg transition-colors duration-500">
+                    <p class="font-semibold text-lg">Accounts Manager</p>
+                    <p>Mr C Viswanatham</p>
+                    <a href="mailto:accounts@sreesannidhifoods.com" class="text-green-700 hover:text-green-600 underline block break-words">accounts@sreesannidhifoods.com</a>
+                    <span class="block">+91-9000997789</span>
+                </div>
+
+                <!-- Production Manager Card -->
+                <div class="info-card bg-white p-6 rounded-xl shadow-lg transition-colors duration-500">
+                    <p class="font-semibold text-lg">Production Manager</p>
+                    <p>Mr D Mogileeswar Naidu</p>
+                    <a href="mailto:production@sreesannidhifoods.com" class="text-green-700 hover:text-green-600 underline block break-words">production@sreesannidhifoods.com</a>
+                </div>
+            </div>
+            
+            <div class="mt-16">
+                <h2 id="geographical-location" class="text-3xl font-bold text-center mb-8 text-gray-900 section-padding">Geographical Location</h2>
+                <div class="mb-8 grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+                    <div>
+                        <h3 class="font-semibold text-2xl">Registered/Corporate Office</h3>
+                        <p class="text-justify text-green-700">
+                            Sree Sannidhi Foods Private Limited<br>
+                            Petapalli Village, Puthalapattu Mandal,<br>
+                            Kammaguttapalli Post, Chittoor-517124,<br>
+                            Andhra Pradesh, India.
+                        </p>
+                    </div>
+                    <a href="https://maps.app.goo.gl/dtFXPDcNgdzTBvYDA" target="_blank" class="flex-shrink-0 w-full rounded-lg shadow-lg overflow-hidden relative">
+                        <div class="w-full h-full bg-gray-200 relative flex items-center justify-center">
+                            <div class="bg-red-500 w-6 h-6 rounded-full absolute -mt-4" style="transform: translate(-50%, -50%); left: 50%;">
+                                <div class="bg-red-300 w-3 h-3 rounded-full absolute -top-1/2 -left-1/2" style="transform: translate(50%, 50%);"></div>
+                            </div>
+                            <div class="absolute top-2 left-2 flex space-x-2 bg-white rounded-md shadow-md p-1">
+                                <span class="text-sm font-medium text-gray-700 px-2 py-1 bg-gray-200 rounded">Map</span>
+                                <span class="text-sm font-medium text-gray-500 px-2 py-1">Satellite</span>
+                            </div>
+                            <div class="absolute bottom-2 right-2 flex flex-col space-y-2 bg-white rounded-md shadow-md p-1">
+                                <button class="w-8 h-8 flex items-center justify-center text-gray-700 text-lg font-bold hover:bg-gray-100 rounded">+</button>
+                                <div class="w-8 h-px bg-gray-300"></div>
+                                <button class="w-8 h-8 flex items-center justify-center text-gray-700 text-lg font-bold hover:bg-gray-100 rounded">-</button>
+                            </div>
+                            <div class="absolute bottom-2 left-2 text-xs text-gray-500">
+                                Map data ©2025 Google
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- Geographical Timeline -->
+                <div class="relative w-full max-w-5xl mx-auto flex justify-between items-center py-16 md:py-32">
+                    <div class="hidden md:block absolute w-full h-1 bg-green-700 top-1/2 transform -translate-y-1/2 z-0"></div>
+
+                    <!-- Locations -->
+                    <div class="flex flex-col md:flex-row w-full justify-between items-center space-y-12 md:space-y-0 px-4">
+                        <div class="geo-location">
+                            <span class="geo-name">Bangalore</span>
+                            <div class="geo-dot"></div>
+                            <span class="geo-distance">185 km</span>
+                        </div>
+                        <div class="geo-location">
+                            <span class="geo-name">Chittoor</span>
+                            <div class="geo-dot"></div>
+                            <span class="geo-distance">20 km</span>
+                        </div>
+                        <div class="geo-location">
+                            <span class="geo-name">Sree Sannidhi Foods</span>
+                            <div class="geo-dot"></div>
+                            <span class="geo-distance">4 km from NH140</span>
+                        </div>
+                        <div class="geo-location">
+                            <span class="geo-name">Vellore</span>
+                            <div class="geo-dot"></div>
+                            <span class="geo-distance">53 km</span>
+                        </div>
+                        <div class="geo-location">
+                            <span class="geo-name">Tirupati</span>
+                            <div class="geo-dot"></div>
+                            <span class="geo-distance">55 km</span>
+                        </div>
+                        <div class="geo-location">
+                            <span class="geo-name">Chennai</span>
+                            <div class="geo-dot"></div>
+                            <span class="geo-distance">170 km</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 py-8 transition-colors duration-500">
+        <div class="container mx-auto text-center px-4">
+            <p>&copy; Layog Group. All Rights Reserved. <a href="https://www.layog.com" target="_blank" class="text-green-700 hover:text-green-600 underline">www.layog.com</a></p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const customerContainer = document.querySelector('.scrolling-customers');
+            const productContainer = document.querySelector('.scrolling-products');
+            
+            // Duplicate content for seamless loop
+            customerContainer.innerHTML += customerContainer.innerHTML;
+            productContainer.innerHTML += productContainer.innerHTML;
+            
+            // Mobile menu toggle
+            const menuButton = document.getElementById('menu-button');
+            const navMenu = document.getElementById('nav-menu');
+            const body = document.body;
+
+            menuButton.addEventListener('click', () => {
+                const isExpanded = menuButton.getAttribute('aria-expanded') === 'true';
+                menuButton.setAttribute('aria-expanded', !isExpanded);
+                navMenu.style.display = isExpanded ? 'none' : 'flex';
+            });
+            
+            // Close mobile menu on link click
+            navMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    navMenu.style.display = 'none';
+                    menuButton.setAttribute('aria-expanded', 'false');
+                });
+            });
+
+            // Light/Dark mode toggle
+            const themeToggle = document.getElementById('theme-toggle');
+            const sunIcon = document.getElementById('sun-icon');
+            const moonIcon = document.getElementById('moon-icon');
+
+            // Set initial theme based on localStorage
+            const storedTheme = localStorage.getItem('theme') || 'light';
+            body.classList.add(storedTheme);
+            if (storedTheme === 'dark') {
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            } else {
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            }
+
+            themeToggle.addEventListener('click', () => {
+                if (body.classList.contains('light')) {
+                    body.classList.replace('light', 'dark');
+                    localStorage.setItem('theme', 'dark');
+                    sunIcon.classList.add('hidden');
+                    moonIcon.classList.remove('hidden');
+                } else {
+                    body.classList.replace('dark', 'light');
+                    localStorage.setItem('theme', 'light');
+                    sunIcon.classList.remove('hidden');
+                    moonIcon.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
